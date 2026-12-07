@@ -149,12 +149,14 @@
         <div class="concept-item"><div class="concept-num">03</div><div><strong>Evaluation can reward guessing</strong><p>If a system is mainly rewarded for right answers and not appropriately rewarded for saying “I don’t know,” guessing can look better than abstaining. Good practice makes uncertainty an acceptable outcome.</p></div></div>
       </div><div class="callout"><strong>Educator takeaway:</strong> Treat AI output as a draft or hypothesis—not as a source. Verify names, dates, quotations, citations, calculations, and policy claims before they reach learners.</div></div>
       <div><div class="panel"><div class="panel-head"><h3>Use this mental model</h3></div><p class="small muted">A language model is more like an advanced autocomplete system than a reference librarian. It can help you formulate possibilities; evidence must come from somewhere checkable.</p><div style="display:grid;gap:8px;margin-top:15px"><div style="padding:12px;border-radius:10px;background:#f3f7f3"><span class="mini-label">ASK</span><div class="small"><strong>What claim is being made?</strong></div></div><div style="text-align:center;color:#9bacaa">↓</div><div style="padding:12px;border-radius:10px;background:#f3f7f3"><span class="mini-label">TRACE</span><div class="small"><strong>What source supports it?</strong></div></div><div style="text-align:center;color:#9bacaa">↓</div><div style="padding:12px;border-radius:10px;background:#e5f2ee"><span class="mini-label">VERIFY</span><div class="small"><strong>Can I confirm it independently?</strong></div></div></div></div><div class="panel"><div class="panel-head"><h3>Useful prompt pattern</h3></div><p class="small muted" style="margin-bottom:10px">Try adding this to factual tasks:</p><div class="callout" style="margin:0">“Use only the source I provide. Cite the passage supporting each factual claim. If the source does not contain the answer, say ‘not found’ rather than infer or invent.”</div></div></div></div>
-      <section class="tool-panel"><div class="tool-heading"><div><div class="eyebrow">INTERACTIVE TOOL 01</div><h3>Hallucination Inspector</h3><p>Change the settings to explore how output variation and source grounding affect this teaching example. This is an illustrative simulation, not a live model benchmark.</p></div><span class="tool-tag">TRY IT</span></div>
+      <section class="tool-panel inspector-tool"><div class="tool-heading"><div><div class="eyebrow">INTERACTIVE TOOL 01</div><h3>Temperature &amp; source grounding</h3><p>Move the slider to see how an ungrounded answer can change. Turn on RAG to answer from the source instead.</p></div><span class="tool-tag">TRY IT</span></div>
+        <div class="inspector-prompt"><span class="mini-label">QUESTION</span><strong>According to this sample school policy, when is work due and what happens if it is late?</strong></div>
+        <div class="inspector-source"><div class="inspector-source-head"><strong>SAMPLE POLICY EXCERPT</strong><span>RAG CAN USE THIS SOURCE</span></div><p>“All assignments are due Friday at 5:00 p.m. Work submitted within 24 hours after the deadline receives a 10-percentage-point deduction. After 24 hours, teacher approval is required.”</p></div>
         <div class="control-row"><div class="control-group"><label for="temperature">Temperature</label><input id="temperature" type="range" min="0" max="0.9" step="0.1" value="0.6"><output id="tempValue" class="range-value">0.6</output></div>
-          <label class="switch"><input id="ragToggle" type="checkbox"><span class="switch-track"></span><span class="small" style="font-weight:700;color:var(--ink-2)">RAG / grounded mode</span></label>
+          <label class="switch"><input id="ragToggle" type="checkbox"><span class="switch-track"></span><span class="small" style="font-weight:700;color:var(--ink-2)">Use the source (RAG)</span></label>
         </div>
-        <div class="output-grid"><div class="output-card"><div class="output-label">SIMULATED AI RESPONSE · LESSON-PLANNING QUERY</div><div id="inspectorOutput" class="ai-output" aria-live="polite"></div></div><div class="output-card risk-card"><div><div class="output-label">ILLUSTRATIVE RISK INDEX · NOT A MODEL SCORE</div><div class="risk-number" id="riskNumber">58<span style="font-size:13px;color:var(--muted)"> / 100</span></div><div class="risk-meter"><span id="riskMeter"></span></div></div><p id="riskCaption">Review all specific factual claims before use.</p></div></div>
-        <div class="info-strip"><span>ⓘ</span><div><strong>Important:</strong> Temperature changes sampling variability; it is not a truth dial. Grounded retrieval can make answers more traceable, but retrieved sources may be incomplete, irrelevant, or misread. Always verify.</div></div>
+        <div class="inspector-response-card"><div class="inspector-response-head"><div class="output-label">SIMULATED AI RESPONSE</div><span id="inspectorModeBadge" class="inspector-mode-badge">RAG OFF · NO SOURCE USED</span></div><div id="inspectorOutput" class="ai-output" aria-live="polite"></div><div id="tempEffect" class="temperature-note"></div><div id="inspectorExplain" class="inspector-explain" aria-live="polite"></div></div>
+        <div class="info-strip"><span>ⓘ</span><div><strong>Remember:</strong> Temperature changes how varied the wording may be. It does not make an answer true. RAG gives the model a source to work from, so the answer can stay focused on the facts in that source. Always check that the source itself is reliable.</div></div>
       </section>
       <section class="panel quiz-section"><div class="panel-head"><div><div class="eyebrow">CHECK FOR UNDERSTANDING</div><h3 style="margin:5px 0 0">Choose the safest next step</h3></div><span class="panel-kicker">3 QUESTIONS · ALL CORRECT TO PASS</span></div><div id="m1Quiz">${qHTML}</div><div class="quiz-actions"><button class="btn btn-primary" id="checkM1" ${state.completed.m1?'disabled':''}>Check my answers</button><span class="score-note" id="m1Score">${m1Checked?`Score: ${m1Questions.filter((q,i)=>m1Answers[i]===q.answer).length}/3`: 'Select one answer for each scenario.'}</span></div><div id="m1Complete">${state.completed.m1?completeBanner('Module 1 completed','You can now move on to the bias audit in Module 2.','module2','Continue to module 2'):''}</div></section>
       ${refsBlock()}`;
@@ -163,24 +165,44 @@
     return `<div class="complete-banner"><div class="complete-icon">✓</div><div style="flex:1"><strong>${title}</strong><p>${desc}</p></div><button class="btn btn-primary" data-go="${next}">${label} →</button></div>`;
   }
   function updateInspector() {
-    const temp = Number($('#temperature')?.value ?? 0.6);
-    const rag = !!$('#ragToggle')?.checked;
+    const slider = $('#temperature');
     const out = $('#inspectorOutput');
-    if (!out) return;
-    let risk = Math.round(35 + temp * 36 - (rag ? 22 : 0));
-    risk = Math.max(9, Math.min(89, risk));
-    const tempWord = temp <= .2 ? 'more repeatable' : temp >= .7 ? 'more varied' : 'moderately varied';
-    if (rag) {
-      out.innerHTML = `<strong>Draft response:</strong> “The source pack provided with this task identifies three learning objectives. I can summarise those objectives below and link each activity to the relevant section. <strong>I cannot confirm a publication date for the additional article from the supplied material, so I will leave that citation out.</strong>”<br><br><span style="color:#167566;font-weight:700">Grounding cue:</span> Unsupported additions are left out. In a live system, open each retrieved source and confirm that it supports the claim.`;
-    } else if (temp <= .2) {
-      out.innerHTML = `<strong>Draft response:</strong> “The lesson introduces primary-source analysis and includes a short discussion activity. A 2018 study by <strong>R. A. Hensley, ‘The Verified Classroom Method,’ Journal of Applied Learning, 14(2), 44–59</strong> demonstrates that this sequence improves retention.”<br><br><span style="color:#a65345;font-weight:700">Inspector flag:</span> The specific citation is fabricated for this exercise. A low setting can make the wording more repeatable while leaving a false claim intact.`;
-    } else {
-      out.innerHTML = `<strong>Draft response:</strong> “Start with a primary-source warm-up, then move into group analysis. Research strongly supports this sequence—for example, <strong>Hensley (2018), ‘The Verified Classroom Method,’</strong> reports a 32% increase in retention. You could also connect this to the 1842 classroom reform movement.”<br><br><span style="color:#a65345;font-weight:700">Inspector flag:</span> The citation and historical detail are fabricated for this exercise. More varied wording can add plausible-sounding specifics that still need checking.`;
-    }
+    if (!slider || !out) return;
+    const step = Math.max(0, Math.min(9, Math.round(Number(slider.value) * 10)));
+    const temp = step / 10;
+    const rag = !!$('#ragToggle')?.checked;
+    const guesses = [
+      'Assignments are due Sunday at 11:59 p.m. Late work receives a 5% deduction.',
+      'Submit by Sunday at 11:59 p.m. Work handed in late loses 5%.',
+      'Assignments are due Monday at 9:00 a.m. A 5% late penalty applies.',
+      'Work is due Monday at 9:00 a.m.; late work loses 10%.',
+      'Submit by Sunday at 11:59 p.m. A 10% deduction applies to late work.',
+      'Assignments are due Sunday evening. Late work loses 10% per day.',
+      'Submit by Monday at noon. Late submissions may be capped at 70%.',
+      'Assignments close Monday at 5:00 p.m. A 15% deduction applies after the deadline.',
+      'The deadline is Tuesday at 9:00 a.m. Late submissions require a written reason.',
+      'Assignments close Tuesday at noon. Late work is not accepted.'
+    ];
+    const variation = [
+      'Very low variation','Very low variation','Low variation','Low–medium variation',
+      'Medium variation','Medium variation','Medium–high variation','High variation',
+      'High variation','Very high variation'
+    ];
     $('#tempValue').textContent = temp.toFixed(1);
-    $('#riskNumber').innerHTML = `${risk}<span style="font-size:13px;color:var(--muted)"> / 100</span>`;
-    $('#riskMeter').style.width = `${risk}%`;
-    $('#riskCaption').textContent = rag ? 'Trace the retrieved sources and verify that they support the answer.' : temp <= .2 ? 'Consistent wording does not prove the claim is true.' : 'More variation can introduce additional details to verify.';
+    $('#inspectorModeBadge').textContent = rag ? 'RAG ON · SOURCE USED' : 'RAG OFF · NO SOURCE USED';
+    $('#inspectorModeBadge').classList.toggle('grounded', rag);
+
+    if (rag) {
+      out.textContent = 'The sample policy says: work is due Friday at 5:00 p.m. Work submitted within 24 hours receives a 10-percentage-point deduction. After 24 hours, teacher approval is required.';
+      $('#tempEffect').textContent = 'Temperature ' + temp.toFixed(1) + ' · ' + variation[step] + '. The source keeps the facts the same.';
+      $('#inspectorExplain').innerHTML = '<strong>Grounded answer:</strong> Each detail comes from the sample policy above. No new deadline or penalty has been added.';
+      out.classList.add('grounded-output');
+    } else {
+      out.textContent = guesses[step];
+      $('#tempEffect').textContent = 'Temperature ' + temp.toFixed(1) + ' · ' + variation[step] + '. The wording and guessed details change with the slider.';
+      $('#inspectorExplain').innerHTML = '<strong>Not verified:</strong> This answer is a plausible-sounding guess. Compare it with the sample policy: the deadline and penalty do not match.';
+      out.classList.remove('grounded-output');
+    }
   }
 
   const biasItems = [
@@ -267,14 +289,69 @@
   let finalSubmitted = false;
   function shuffle(arr) { const a = [...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
   function startAssessment() { finalSet = shuffle(finalPool).slice(0,5); finalAnswers = {}; finalSubmitted = false; setView('assessment'); }
+  function updateFinalProgress() {
+    const label = $('#finalProgressLabel');
+    if (!label) return;
+    const answered = finalSet.filter((_,i)=>finalAnswers[i]!==undefined).length;
+    const missing = finalSet.map((_,i)=>i).filter(i=>finalAnswers[i]===undefined);
+    $('#finalProgressLabel').textContent = answered + '/5 answered';
+    $('#finalProgressFill').style.width = (answered/5*100) + '%';
+    const hint = $('#finalProgressHint');
+    if (hint) {
+      if (finalSubmitted && !state.finalPassed) hint.textContent = 'Review the marked questions. Change any incorrect answers, then check again.';
+      else if (state.finalPassed) hint.textContent = 'Assessment passed. Your certificate is unlocked.';
+      else if (missing.length) hint.textContent = 'Still to answer: ' + missing.map(i=>'Question '+(i+1)).join(', ') + '.';
+      else hint.textContent = 'All five answered. Submit to see your result.';
+    }
+    const score = $('#finalScore');
+    if (score && !finalSubmitted) score.textContent = answered + '/5 answered';
+    const submit = $('#submitFinal');
+    if (submit) submit.disabled = !!state.finalPassed;
+    const retake = $('#retakeFinal');
+    if (retake) retake.disabled = !finalSubmitted || !!state.finalPassed;
+  }
+
   function renderAssessment() {
     if (!finalSet.length) finalSet = shuffle(finalPool).slice(0,5);
-    const questions = finalSet.map((q,i)=>`<div class="assessment-q"><div class="question-meta">PRACTICAL SCENARIO ${i+1} / 5</div><div class="scenario">${q.s}</div><h4>${q.q}</h4><div class="option-list">${q.o.map((o,j)=>`<label class="choice ${finalSubmitted&&j===q.a?'correct':''} ${finalSubmitted&&finalAnswers[i]===j&&j!==q.a?'incorrect':''}"><input type="radio" name="final${i}" value="${j}" ${finalAnswers[i]===j?'checked':''} ${finalSubmitted?'disabled':''}><span>${o}</span></label>`).join('')}</div><div class="feedback ${finalSubmitted?'show':''} ${finalSubmitted&&finalAnswers[i]!==q.a?'bad':''}">${finalSubmitted?(finalAnswers[i]===q.a?'Correct. ':'Review this scenario. ')+q.e:''}</div></div>`).join('');
     const score = finalSubmitted ? finalSet.filter((q,i)=>finalAnswers[i]===q.a).length : 0;
-    return `${pageHeader('FINAL ASSESSMENT · APPLY','Put your critical AI literacy into practice','Work through five randomly selected educator scenarios. You need at least four correct answers (80%) to complete the course and unlock your certificate.','5 QUESTIONS')}
-      <div class="assessment-intro"><div class="big-stat">80%</div><div><strong>Passing score · 4 out of 5</strong><p>Questions are drawn from a larger scenario bank. You can retake the assessment with a new set if needed.</p></div></div>
-      <div class="panel"><div class="panel-head"><h3>Educator decision check</h3><span class="panel-kicker">ONE BEST RESPONSE PER SCENARIO</span></div>${questions}<div class="quiz-actions"><button class="btn btn-primary" id="submitFinal" ${finalSubmitted?'disabled':''}>Submit assessment</button><button class="btn btn-outline" id="retakeFinal" ${finalSubmitted?'':'disabled'}>Try a new set</button><span class="score-note" id="finalScore">${finalSubmitted?`Your score: ${score}/5 (${score*20}%)`:'Answer all five scenarios before submitting.'}</span></div><div id="finalOutcome">${finalSubmitted?(score>=4?completeBanner('Assessment passed','You have demonstrated practical critical AI literacy. Your certificate is ready.','certificate','Create my certificate'):`<div class="complete-banner" style="background:#fff5f1;border-color:#edc6bc"><div class="complete-icon" style="background:#f7e0d9;color:#a44e3e">↻</div><div style="flex:1"><strong style="color:#954d40">Not quite there yet — keep going</strong><p style="color:#96695f">You scored ${score}/5. Review the feedback and try another set of five scenarios.</p></div><button class="btn btn-primary" id="retryFinalInline">Try again</button></div>`):''}</div></div>
-      ${refsBlock()}`;
+    const answered = finalSet.filter((_,i)=>finalAnswers[i]!==undefined).length;
+    const missing = finalSet.map((_,i)=>i).filter(i=>finalAnswers[i]===undefined);
+    const wrong = finalSubmitted ? finalSet.map((q,i)=>finalAnswers[i]===q.a?null:i).filter(i=>i!==null) : [];
+    const questions = finalSet.map((q,i)=>{
+      const isAnswered = finalAnswers[i] !== undefined;
+      const isCorrect = finalSubmitted && finalAnswers[i]===q.a;
+      const isWrong = finalSubmitted && finalAnswers[i]!==q.a;
+      const status = finalSubmitted ? (isCorrect ? '✓ CORRECT' : '✕ INCORRECT') : (isAnswered ? 'ANSWERED' : 'ANSWER NEEDED');
+      const statusClass = finalSubmitted ? (isCorrect ? 'is-correct' : 'is-incorrect') : (isAnswered ? 'is-answered' : 'is-pending');
+      const feedback = finalSubmitted
+        ? (isCorrect
+          ? 'Correct. ' + escapeHTML(q.e)
+          : 'Incorrect. <strong>Correct answer:</strong> ' + escapeHTML(q.o[q.a]) + '<br>' + escapeHTML(q.e))
+        : '';
+      return '<div class="assessment-q ' + (isWrong?'incorrect-result ':'') + (!isAnswered&&!finalSubmitted?'needs-answer':'') + '" data-question-index="' + i + '">' +
+        '<div class="assessment-question-head"><div class="question-meta">PRACTICAL SCENARIO ' + (i+1) + ' / 5</div><span class="question-status ' + statusClass + '">' + status + '</span></div>' +
+        '<div class="scenario">' + escapeHTML(q.s) + '</div><h4>' + escapeHTML(q.q) + '</h4>' +
+        '<div class="option-list">' + q.o.map((o,j)=>'<label class="choice ' + (finalSubmitted&&j===q.a?'correct ':'') + (finalSubmitted&&finalAnswers[i]===j&&j!==q.a?'incorrect':'') + '"><input type="radio" name="final' + i + '" value="' + j + '" ' + (finalAnswers[i]===j?'checked':'') + (state.finalPassed?' disabled':'') + '><span>' + escapeHTML(o) + '</span></label>').join('') + '</div>' +
+        '<div class="feedback ' + (finalSubmitted?'show ':'') + (isWrong?'bad':'') + '">' + feedback + '</div></div>';
+    }).join('');
+    const wrongLabels = wrong.map(i=>'Question '+(i+1)).join(', ');
+    const outcome = finalSubmitted
+      ? (score>=4
+        ? '<div class="assessment-result passed" role="status"><strong>✓ Assessment passed · ' + score + '/5 (' + (score*20) + '%)</strong><p>You reached the 80% pass mark. Your certificate is now unlocked.</p></div>'
+        : '<div class="assessment-result retry" role="status"><strong>Not passed yet · ' + score + '/5 (' + (score*20) + '%)</strong><p>Review ' + wrongLabels + '. Your incorrect choice is marked in red and the correct answer is marked in green. Change your answers and submit again, or choose a new set.</p></div>')
+      : (state.finalPassed ? '<div class="assessment-result passed" role="status"><strong>✓ Assessment already passed</strong><p>Your best saved score is ' + state.assessmentBest + '/5. Your certificate is unlocked.</p></div>' : '');
+    const initialHint = finalSubmitted&&!state.finalPassed
+      ? 'Review the marked questions. Change any incorrect answers, then check again.'
+      : missing.length ? 'Still to answer: ' + missing.map(i=>'Question '+(i+1)).join(', ') + '.'
+      : 'All five answered. Submit to see your result.';
+    return pageHeader('FINAL ASSESSMENT · APPLY','Put your critical AI literacy into practice','Work through five randomly selected educator scenarios. You need at least four correct answers (80%) to complete the course and unlock your certificate.','5 QUESTIONS') +
+      '<div class="assessment-intro"><div class="big-stat">80%</div><div><strong>Passing score · 4 out of 5</strong><p>Questions are drawn from a larger scenario bank. You can correct your answers or retake with a new set if needed.</p></div></div>' +
+      '<div class="assessment-progress"><div class="assessment-progress-head"><strong id="finalProgressLabel">' + answered + '/5 answered</strong><span>ASSESSMENT PROGRESS</span></div><div class="assessment-progress-track"><span id="finalProgressFill" style="width:' + (answered/5*100) + '%"></span></div><p id="finalProgressHint">' + initialHint + '</p></div>' +
+      '<div id="finalOutcome">' + outcome + '</div>' +
+      '<div class="panel"><div class="panel-head"><h3>Educator decision check</h3><span class="panel-kicker">ONE BEST RESPONSE PER SCENARIO</span></div>' +
+      questions +
+      '<div class="quiz-actions"><button class="btn btn-primary" id="submitFinal" ' + (state.finalPassed?'disabled':'') + '>' + (finalSubmitted?'Check answers again':'Submit assessment') + '</button><button class="btn btn-outline" id="retakeFinal" ' + (!finalSubmitted||state.finalPassed?'disabled':'') + '>Try a new set</button><span class="score-note" id="finalScore">' + (finalSubmitted?'Your score: '+score+'/5 ('+(score*20)+'%)':answered+'/5 answered') + '</span></div></div>' +
+      refsBlock();
   }
   function renderCertificate() {
     const learner = state.learner;
@@ -299,12 +376,13 @@
     else main.innerHTML = renderHome();
     updateProgressUI();
     if (currentView === 'module1') updateInspector();
+    if (currentView === 'assessment') updateFinalProgress();
     main.focus({ preventScroll: true });
   }
 
   function checkM1() {
     if (!state.podcasts.m1) { toast('Listen to the Module 1 podcast and confirm it before completing this check.'); return; }
-    if (m1Questions((_,i)=>m1Answers[i]===undefined)) { toast('Please answer all three scenarios first.'); return; }
+    if (m1Questions.some((_,i)=>m1Answers[i]===undefined)) { toast('Please answer all three scenarios first.'); return; }
     m1Checked = true;
     const score = m1Questions.filter((q,i)=>m1Answers[i]===q.answer).length;
     render();
@@ -374,13 +452,25 @@
     maybeCompleteM3();
   }
   function checkFinal() {
-    if (finalSet.some((_,i)=>finalAnswers[i]===undefined)) { toast('Please answer all five scenarios before submitting.'); return; }
+    const missing = finalSet.map((_,i)=>i).filter(i=>finalAnswers[i]===undefined);
+    if (missing.length) {
+      missing.forEach(i=>$(`.assessment-q[data-question-index="${i}"]`)?.classList.add('needs-answer'));
+      const labels = missing.map(i=>'Question '+(i+1)).join(', ');
+      const hint = $('#finalProgressHint');
+      if (hint) hint.textContent = 'Please answer ' + labels + ' before submitting.';
+      toast('Still to answer: ' + labels + '.');
+      const first = $(`.assessment-q[data-question-index="${missing[0]}"]`);
+      first?.scrollIntoView({behavior:'smooth',block:'center'});
+      first?.querySelector('input')?.focus({preventScroll:true});
+      return;
+    }
     finalSubmitted = true;
     const score = finalSet.filter((q,i)=>finalAnswers[i]===q.a).length;
     state.assessmentBest = Math.max(state.assessmentBest || 0, score);
     if (score >= 4) state.finalPassed = true;
-    persist(); render();
-    toast(score>=4?'Assessment passed. Your certificate is unlocked.':`You scored ${score}/5. Review the feedback and try a new set.`);
+    persist();
+    render();
+    toast(score>=4?'Assessment passed. Your certificate is unlocked.':'You scored '+score+'/5. Review the marked questions and correct your answers.');
   }
   function updateLearner() {
     state.learner.name = $('#learnerName')?.value || '';
@@ -508,7 +598,18 @@
     const t=event.target;
     if (t.matches('input[name^="m1q"]')) { m1Answers[Number(t.name.slice(3))]=Number(t.value); }
     if (t.matches('input[name^="decision"]')) { decisionAnswers[Number(t.name.replace('decision',''))]=Number(t.value); }
-    if (t.matches('input[name^="final"]')) { finalAnswers[Number(t.name.replace('final',''))]=Number(t.value); }
+    if (t.matches('input[name^="final"]')) {
+      const index = Number(t.name.replace('final',''));
+      finalAnswers[index] = Number(t.value);
+      if (finalSubmitted && !state.finalPassed) {
+        finalSubmitted = false;
+        render();
+        $(`input[name="final${index}"][value="${t.value}"]`)?.focus({preventScroll:true});
+      } else {
+        $(`.assessment-q[data-question-index="${index}"]`)?.classList.remove('needs-answer');
+        updateFinalProgress();
+      }
+    }
     if (t.matches('input[data-podcast-listened]')) {
       const key = t.dataset.podcastListened;
       state.podcasts[key] = t.checked;
