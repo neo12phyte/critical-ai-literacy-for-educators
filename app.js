@@ -126,6 +126,20 @@
     if (saved) saved.textContent = 'Saved on this device';
   }
 
+  function moduleLearningFrame(concept, examples, strategies) {
+    const exampleHTML = examples.map(item=>'<li>'+escapeHTML(item)+'</li>').join('');
+    const strategyHTML = strategies.map(item=>'<li>'+escapeHTML(item)+'</li>').join('');
+    return '<section class="learning-frame">' +
+      '<div class="learning-frame-title"><div><div class="eyebrow">LEARNING FRAMEWORK</div><h3>Understand it · Spot it · Respond to it</h3></div><span class="learning-frame-tag">APPLY IN EDUCATION</span></div>' +
+      '<div class="learning-frame-grid">' +
+        '<article class="learning-frame-part"><span class="learning-frame-number">01 · THE AI CONCEPT</span><h4>What is happening?</h4><p>'+escapeHTML(concept)+'</p></article>' +
+        '<article class="learning-frame-part"><span class="learning-frame-number">02 · EDUCATIONAL EXAMPLES</span><h4>Where might it appear?</h4><ul>'+exampleHTML+'</ul></article>' +
+        '<article class="learning-frame-part"><span class="learning-frame-number">03 · IDENTIFY &amp; ADDRESS</span><h4>What can educators do?</h4><ol>'+strategyHTML+'</ol></article>' +
+      '</div>' +
+      '<div class="learning-frame-reminder"><strong>04 · REFLECT &amp; DISCUSS</strong><span>Use the classroom reflection activity at the end of this module to apply the strategies and justify your decision.</span></div>' +
+    '</section>';
+  }
+
   function renderHome() {
     const completed = moduleCount();
     const next = !state.completed.m1 ? 'module1' : !state.completed.m2 ? 'module2' : !state.completed.m3 ? 'module3' : !state.finalPassed ? 'assessment' : 'certificate';
@@ -137,7 +151,7 @@
         <article class="module-card ${!state.completed.m1?'is-locked':state.completed.m2?'':'current'}"><div class="card-top"><span class="card-index">02 / AUDIT</span>${moduleStatus('m2')}</div><h3>Unpack AI bias</h3><p>Notice how data and design shape outputs. Compare student feedback and look beyond polished, objective-sounding language.</p><a class="card-link" href="#module2" data-go="module2">${state.completed.m1?'Explore module':'Complete module 1 to unlock'} →</a></article>
         <article class="module-card ${!state.completed.m2?'is-locked':state.completed.m3?'':'current'}"><div class="card-top"><span class="card-index">03 / APPLY</span>${moduleStatus('m3')}</div><h3>Keep humans in the loop</h3><p>Compare explanation styles, test your verification habits, and decide when AI assistance needs human scrutiny.</p><a class="card-link" href="#module3" data-go="module3">${state.completed.m2?'Explore module':'Complete module 2 to unlock'} →</a></article>
       </div>
-      <div class="learning-note"><div class="note-icon">✦</div><div><h4>Designed for professional practice</h4><p>Each module combines a short concept briefing, a hands-on tool, a practical check, and a classroom reflection. Apply the strategies to realistic teaching scenarios and justify responsible AI-use decisions. Your notes and course progress are saved on this device.</p></div></div>
+      <div class="learning-note"><div class="note-icon">✦</div><div><h4>Designed for professional practice</h4><p>Every module makes four elements clear: an explanation of the AI concept, examples from education, strategies to identify and address the concern, and reflection or discussion prompts. Apply the strategies to realistic teaching scenarios and justify responsible AI-use decisions. Your notes and course progress are saved on this device.</p></div></div>
       ${refsBlock()}`;
   }
 
@@ -168,6 +182,20 @@
     const qHTML = m1Questions.map((q,i) => `<div class="quiz-card"><div class="question-meta">Scenario ${i+1} of 3</div><div class="scenario">${q.scenario}</div><h4>${q.q}</h4><div class="option-list">${q.options.map((o,j)=>`<label class="choice ${m1Checked && j===q.answer?'correct':''} ${m1Checked && m1Answers[i]===j && j!==q.answer?'incorrect':''}"><input type="radio" name="m1q${i}" value="${j}" ${m1Answers[i]===j?'checked':''} ${state.completed.m1?'disabled':''}><span>${o}</span></label>`).join('')}</div><div class="feedback ${m1Checked?'show':''} ${m1Checked && m1Answers[i]!==q.answer?'bad':''}">${m1Checked ? (m1Answers[i]===q.answer?'Correct. ':'Review this choice. ') + q.why : ''}</div></div>`).join('');
     return `${pageHeader('MODULE 01 · UNDERSTAND','Understanding &amp; spotting AI hallucinations','A fluent answer can still be wrong. Learn why language models generate plausible statements, and build a repeatable habit of checking what matters.','12–15 MINUTES')}
       ${podcastCard('m1','Why AI Models Confidently Lie','21 min 55 sec','Why_AI_Models_Confidently_Lie%20(hallucinating).mp3','Explore why a model can produce confident, plausible statements even when it lacks reliable support.','Notice where fluency is mistaken for evidence. What would you ask the tool to cite, verify, or explicitly leave unanswered?')}
+      ${moduleLearningFrame(
+        'An AI hallucination is an answer that sounds plausible but contains information that is false, invented, or unsupported. Language models predict likely language patterns; they do not automatically verify each factual claim. A low temperature may make wording more consistent, but it does not prove that an answer is true.',
+        [
+          'An AI assistant invents journal articles, authors, or DOIs for a student research task.',
+          'A lesson plan gives an incorrect historical date or invents a curriculum requirement.',
+          'A summary of a school policy adds a deadline or rule that is not in the original document.'
+        ],
+        [
+          'Mark every checkable claim: names, dates, numbers, quotations, citations, and policy statements.',
+          'Verify the claim in an authoritative source, such as the original policy, a trusted database, or an official curriculum document.',
+          'Ask the tool to use only the supplied or retrieved source, cite the supporting passage, and say “not found” when evidence is absent.',
+          'Use RAG to make relevant sources available, then inspect whether each source really supports the answer. Remove unsupported details before sharing.'
+        ]
+      )}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Why do hallucinations happen?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Pattern prediction is not fact-checking</strong><p>During pretraining, a language model learns patterns by predicting likely next words from examples. It is built to produce plausible language—not to independently verify every claim it makes.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>Fluency can hide missing knowledge</strong><p>When a prompt asks for a precise fact that is rare, ambiguous, or unavailable, the model may still produce a convincing completion. The answer can sound certain without being supported.</p></div></div>
@@ -243,6 +271,20 @@
     const sortHTML = biasItems.map((item,i)=>`<div class="sort-item ${biasAnswers[i]!==undefined?'answered':''}" data-sort-item="${i}"><div class="question-meta">FEEDBACK SAMPLE ${i+1}</div><p>${item.text}</p><div class="sort-actions"><button class="sort-btn ${biasAnswers[i]===true?'selected':''}" data-sort="${i}" data-value="flag">⚑ Flag for review</button><button class="sort-btn ${biasAnswers[i]===false?'selected':''}" data-sort="${i}" data-value="accept">✓ Accept provisionally</button></div><div class="sort-feedback">${biasAnswers[i]!==undefined ? ((biasAnswers[i]===item.flag?'Good audit. ':'Take another look. ') + item.feedback) : ''}</div></div>`).join('');
     return `${pageHeader('MODULE 02 · AUDIT','Unpacking &amp; auditing AI bias in education','AI outputs can reflect patterns in their training data and the choices made when systems are designed. Practise noticing subtle assumptions before they shape student experiences.','15–20 MINUTES')}
       ${podcastCard('m2','Why Medical AI Bias Cannot Be Fixed','5 min 51 sec','Why_Medical_AI_Bias_Cannot_Be_Fixed(bias).mp3','Use the medical AI example to examine why bias is shaped by more than a single model output or one technical adjustment.','Which data, design, measurement, and institutional choices can create unequal outcomes? Where might similar choices affect educational feedback?')}
+      ${moduleLearningFrame(
+        'AI bias is a systematic pattern in an AI system’s outputs that can disadvantage or misrepresent people. It can enter through unbalanced training data, historical stereotypes, labels, design choices, or evaluation measures. A neutral-looking score or polished sentence does not guarantee a fair judgement.',
+        [
+          'Generated classroom images repeatedly show scientists as men and nurses as women.',
+          'Feedback describes one learner as “surprisingly articulate” or another as “naturally gifted” despite similar rubric evidence.',
+          'A student-support or risk-flagging tool relies on historical records that may reflect unequal opportunities or treatment.'
+        ],
+        [
+          'Check whose experiences are represented, missing, or stereotyped in the output and in the data or examples behind it.',
+          'Compare equivalent prompts or outputs across different names, identities, and learner contexts; look for different standards or descriptions.',
+          'Rewrite feedback around observable work and the same transparent rubric criteria for every learner.',
+          'Pause, flag, and review potentially harmful outputs with appropriate colleagues and affected stakeholders before using them to guide teaching or student decisions.'
+        ]
+      )}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Where can bias enter?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Training data reflects the world—including its inequities</strong><p>If examples overrepresent some groups or reproduce historical stereotypes, a model can learn and repeat those patterns.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>System design shapes what gets prioritised</strong><p>Choices about labels, features, objectives, and evaluation measures can favour some outcomes over others—even when the dataset looks neutral.</p></div></div>
@@ -283,6 +325,20 @@
     const qHTML = decisionQuestions.map((q,i)=>`<div class="decision-card"><div class="question-meta">DECISION ${i+1} OF 2</div><p>${q.text}</p><div class="option-list">${q.options.map((o,j)=>`<label class="choice"><input type="radio" name="decision${i}" value="${j}" ${decisionAnswers[i]===j?'checked':''} ${state.completed.m3?'disabled':''}><span>${o}</span></label>`).join('')}</div><div class="decision-result ${decisionChecked?'show':''} ${decisionChecked && decisionAnswers[i]!==q.answer?'bad':''}">${decisionChecked?(decisionAnswers[i]===q.answer?'Good decision. ':'Reconsider the level of risk. ') + q.why:''}</div></div>`).join('');
     return `${pageHeader('MODULE 03 · APPLY','Breaking overreliance &amp; human-in-the-loop pedagogy','A detailed AI explanation can still be hard to check. Learn to reduce the effort of verification and decide which tasks must remain under human judgement.','18–20 MINUTES')}
       ${podcastCard('m3','Why We Blindly Trust AI','5 min 8 sec','Why_We_Blindly_Trust_AI(overreliance).mp3','Consider why people can place too much trust in confident or complex AI outputs, even when those outputs need checking.','What makes an explanation feel trustworthy? What evidence and human review should still be required before acting on an AI recommendation?')}
+      ${moduleLearningFrame(
+        'AI overreliance happens when people accept an AI output or delegate too much judgement to it without enough independent checking. Confident language and detailed explanations can make an answer feel authoritative, while complex explanations can make verification harder. The educator remains accountable for decisions affecting learners.',
+        [
+          'A teacher accepts an AI-generated essay grade without comparing the work with the rubric.',
+          'A placement recommendation is accepted even though it has no validated evidence from the student’s work.',
+          'A school acts on an automated risk flag without checking the underlying records or considering context.'
+        ],
+        [
+          'Assess the impact and reversibility of the task before using AI; low-risk brainstorming differs from grading, placement, safeguarding, or discipline.',
+          'Use AI to support preparation or highlight items for review, not to make high-impact decisions on behalf of educators.',
+          'Check the exact evidence, source, rubric criterion, or student work behind each recommendation.',
+          'Make the human decision explicit: record what you accepted, changed, or rejected and be ready to explain why.'
+        ]
+      )}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Why do people over-rely on AI?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Fluency and authority cues can reduce scrutiny</strong><p>When an answer looks polished or comes with a confident explanation, people may accept it even when the recommendation is wrong.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>More explanation is not always more useful</strong><p>If the explanation is as complicated as the original task, checking it may feel like doing the task twice. Complexity can discourage engagement.</p></div></div>
