@@ -211,7 +211,7 @@
         <div class="info-strip"><span>ⓘ</span><div><strong>Remember:</strong> Temperature changes how much the wording may vary. It does not make an answer true. When “Use the source” is on, the AI is given the school policy to work from. Check that the policy is reliable and that the answer matches it.</div></div>
       </section>
       <section class="panel quiz-section"><div class="panel-head"><div><div class="eyebrow">CHECK FOR UNDERSTANDING</div><h3 style="margin:5px 0 0">Choose the safest next step</h3></div><span class="panel-kicker">3 QUESTIONS · ALL CORRECT TO PASS</span></div><div id="m1Quiz">${qHTML}</div><div class="quiz-actions"><button class="btn btn-primary" id="checkM1" ${state.completed.m1?'disabled':''}>Check my answers</button><span class="score-note" id="m1Score">${m1Checked?`Score: ${m1Questions.filter((q,i)=>m1Answers[i]===q.answer).length}/3`: 'Select one answer for each scenario.'}</span></div><div id="m1Complete">${state.completed.m1?completeBanner('Module 1 completed','You can now move on to the bias audit in Module 2.','module2','Continue to module 2'):''}</div></section>
-      ${reflectionCard("m1", "MODULE 01 · CLASSROOM APPLICATION", "Would you trust this AI citation?", "You are preparing a lesson on a topic you do not teach often. An AI assistant suggests a peer-reviewed article with a journal title and DOI, but you have not confirmed that the article exists.", ["What would you check before sharing this citation or building a lesson around it?","How could you give the AI a reliable source to use when answering?","Why is lowering temperature alone not enough to make the citation reliable?"], "Write the verification steps you would take and explain why they are appropriate for your students.")}
+      ${reflectionCard("m1", "MODULE 01 · CLASSROOM APPLICATION", "Would you trust this AI citation?", "You are preparing a lesson on a topic you do not teach often. An AI assistant suggests a research article, but you have not confirmed that the article exists.", ["What would you check before sharing this citation or building a lesson around it?","How could you give the AI a reliable source to use when answering?","Why is lowering temperature alone not enough to make the citation reliable?"], "Write the verification steps you would take and explain why they are appropriate for your students.")}
       ${refsBlock()}`;
   }
   function completeBanner(title, desc, next, label) {
@@ -242,7 +242,7 @@
       'High variation','Very high variation'
     ];
     $('#tempValue').textContent = temp.toFixed(1);
-    $('#inspectorModeBadge').textContent = rag ? 'SOURCE ON' : 'RAG OFF · NO SOURCE USED';
+    $('#inspectorModeBadge').textContent = rag ? 'SOURCE ON' : 'SOURCE OFF';
     $('#inspectorModeBadge').classList.toggle('grounded', rag);
 
     if (rag) {
