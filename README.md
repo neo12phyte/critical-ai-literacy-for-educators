@@ -14,30 +14,49 @@ Then visit `http://localhost:8000`.
 
 ## Deploy with GitHub Pages
 
-This repository includes a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. It deploys the site on pushes to `main` and supports manual runs.
+This repository includes a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow deploys on pushes to `main` and supports manual runs.
 
-In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow will publish the course at:
+The intended clean course URL is:
 
 https://neo12phyte.github.io/critical-ai-literacy-for-educators/
 
-The URL is intentionally shared without tracking query parameters.
-
 ## Course flow
 
-1. **Module 1 — Understanding & spotting AI hallucinations**: concept briefing, temperature/RAG teaching simulator, and a three-question check.
-2. **Module 2 — Unpacking & auditing AI bias**: concept briefing, feedback comparison, veneer-of-objectivity reveal, and a sorting check.
-3. **Module 3 — Breaking overreliance & human-in-the-loop pedagogy**: concept briefing, detailed-versus-highlighted explanation simulator, and two decision scenarios.
+1. **Module 1 — Understanding & spotting AI hallucinations**: concept briefing, the 21:55 podcast *Why AI Models Confidently Lie*, temperature/RAG teaching simulator, listening reflection, and three-question check.
+2. **Module 2 — Unpacking & auditing AI bias**: concept briefing, the 5:51 podcast *Why Medical AI Bias Cannot Be Fixed*, feedback comparison, veneer-of-objectivity reveal, listening reflection, and sorting check.
+3. **Module 3 — Breaking overreliance & human-in-the-loop pedagogy**: concept briefing, the 5:08 podcast *Why We Blindly Trust AI*, detailed-versus-highlighted explanation simulator, listening reflection, and two decision scenarios.
 4. **Final assessment**: five randomly selected scenarios from a ten-item bank; 80% (4/5) required to pass.
-5. **Completion**: personalised certificate PDF and shareable badge PNG.
+5. **Completion**: personalised 1.5-hour PD certificate PDF and shareable badge PNG.
 
-Progress and certificate details are stored in local storage in the learner's browser. Learner information is not transmitted to a server. Clearing browser storage resets progress.
+Total podcast listening time is approximately 32 minutes 54 seconds. The certificate and course overview have been updated to reflect a 90-minute PD experience.
+
+## Add the podcast audio files
+
+The player cards are ready, but the MP3 binaries must also be uploaded to this repository. The connected GitHub integration used for the code updates does not expose a binary-file upload action.
+
+In GitHub, open the `podcasts/` folder and choose **Add file → Upload files**. Upload the three supplied MP3 recordings using these exact filenames:
+
+| Module | Required filename | Duration |
+|---|---|---:|
+| 1 — Hallucinations | `why-ai-models-confidently-lie.mp3` | 21:55 |
+| 2 — Bias | `why-medical-ai-bias-cannot-be-fixed.mp3` | 5:51 |
+| 3 — Overreliance | `why-we-blindly-trust-ai.mp3` | 5:08 |
+
+Do not change the filenames. The site references these paths:
+
+- `podcasts/why-ai-models-confidently-lie.mp3`
+- `podcasts/why-medical-ai-bias-cannot-be-fixed.mp3`
+- `podcasts/why-we-blindly-trust-ai.mp3`
+
+After the MP3s are committed, the existing Pages workflow will deploy the players and audio.
 
 ## Design and teaching notes
 
 - The Hallucination Inspector is an illustrative simulation, not a live model or measured accuracy benchmark. Temperature is not a truth setting, and retrieval-augmented generation does not guarantee correctness.
-- The bias exercise contrasts identity-based or deficit-framed feedback from observable, criterion-linked feedback. Human review remains essential.
+- The bias exercise contrasts identity-based or deficit-framed feedback with observable, criterion-linked feedback. Human review remains essential.
 - The cognitive-load simulator records the learner's task completion time and detection accuracy. It does not promise that one explanation style will be faster for every person.
-- The certificate is generated client-side as a PDF. The print option opens the browser print dialog for the certificate preview; the download option creates a standalone PDF.
+- The certificate is generated client-side as a PDF. Learner details and module progress are stored locally in the browser.
+- Listening checkboxes are self-attestations and are not a technical verification that the full audio was played.
 
 ## Research references
 
