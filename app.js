@@ -128,7 +128,7 @@
       </audio>
       <div class="podcast-reflection"><strong>Listen for:</strong> ${reflection}</div>
       <label class="podcast-check"><input type="checkbox" data-podcast-listened="${moduleKey}" ${listened ? 'checked' : ''}> <span>I have listened to this podcast and considered the reflection prompt.</span></label>
-      <p class="podcast-note">Your listening confirmation is saved in this browser. The audio file is expected in the repository's <code>podcasts/</code> folder.</p>
+      <p class="podcast-note">Your listening confirmation is saved in this browser. The podcast recording is hosted with this course.</p>
     </section>`;
   }
 
