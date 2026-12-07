@@ -167,3 +167,92 @@ h4 { margin: 0 0 7px; font-size: 15px; }
   body.printing-certificate .certificate-preview { width: 100vw !important; height: 100vh !important; min-height: 0 !important; max-width: none !important; margin: 0 !important; padding: 8vh 6vw !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; break-inside: avoid; }
   body.printing-certificate .certificate-preview:before { inset: 15px !important; }
 }
+
+/* Podcast listening cards used inside each PD module */
+.podcast-card {
+  margin: 0 0 20px;
+  padding: 20px 22px;
+  border: 1px solid #cddfd7;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f5faf6 0%, #ffffff 72%);
+  box-shadow: 0 5px 16px rgba(19,43,53,.035);
+}
+.podcast-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.podcast-kicker {
+  color: var(--teal-dark);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.podcast-duration {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+.podcast-card h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 800 18px 'Manrope', sans-serif;
+}
+.podcast-description {
+  margin: 0 0 14px;
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.podcast-player {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 6px 0 13px;
+  accent-color: var(--teal);
+}
+.podcast-reflection {
+  padding: 11px 13px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+  background: #f8f6ef;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.podcast-reflection strong { color: var(--ink); }
+.podcast-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 13px;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.podcast-check input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--teal);
+}
+.podcast-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+.podcast-note code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #edf2ee;
+}
+@media (max-width: 720px) {
+  .podcast-card { padding: 16px; }
+  .podcast-card h3 { font-size: 16px; }
+}
