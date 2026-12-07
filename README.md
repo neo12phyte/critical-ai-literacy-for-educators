@@ -38,15 +38,15 @@ In GitHub, open the `podcasts/` folder and choose **Add file → Upload files**.
 
 | Module | Required filename | Duration |
 |---|---|---:|
-| 1 — Hallucinations | `why-ai-models-confidently-lie.mp3` | 21:55 |
-| 2 — Bias | `why-medical-ai-bias-cannot-be-fixed.mp3` | 5:51 |
-| 3 — Overreliance | `why-we-blindly-trust-ai.mp3` | 5:08 |
+| 1 — Hallucinations | `Why_AI_Models_Confidently_Lie (hallucinating).mp3` | 21:55 |
+| 2 — Bias | `Why_Medical_AI_Bias_Cannot_Be_Fixed(bias).mp3` | 5:51 |
+| 3 — Overreliance | `Why_We_Blindly_Trust_AI(overreliance).mp3` | 5:08 |
 
 Do not change the filenames. The site references these paths:
 
-- `podcasts/why-ai-models-confidently-lie.mp3`
-- `podcasts/why-medical-ai-bias-cannot-be-fixed.mp3`
-- `podcasts/why-we-blindly-trust-ai.mp3`
+- `podcasts/Why_AI_Models_Confidently_Lie (hallucinating).mp3`
+- `podcasts/Why_Medical_AI_Bias_Cannot_Be_Fixed(bias).mp3`
+- `podcasts/Why_We_Blindly_Trust_AI(overreliance).mp3`
 
 After the MP3s are committed, the existing Pages workflow will deploy the players and audio.
 
