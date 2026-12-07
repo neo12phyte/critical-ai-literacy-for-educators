@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#132b35" />
+  <meta name="description" content="A one-hour interactive professional development micro-course for educators on AI hallucinations, bias, and overreliance." />
+  <title>Critical AI Literacy for Educators · Learning Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Learning Lab home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>Learning Lab</strong><small>PROFESSIONAL DEVELOPMENT</small></span>
+      </a>
+      <div class="top-progress" aria-label="Course progress">
+        <div class="progress-copy"><span>YOUR LEARNING PATH</span><strong id="progressPercent">0% complete</strong></div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <button class="top-help" id="helpButton" type="button" aria-label="Course help">?</button>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Course navigation">
+        <div class="side-label">COURSE MENU</div>
+        <button class="nav-link active" data-view="home" type="button"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <div class="side-label module-label">LEARNING MODULES</div>
+        <button class="nav-link module-nav" data-view="module1" type="button"><span class="module-number">01</span><span class="nav-text"><strong>Spot hallucinations</strong><small>Truth &amp; verification</small></span><span class="nav-status" id="status-m1">●</span></button>
+        <button class="nav-link module-nav locked" data-view="module2" type="button" aria-disabled="true"><span class="module-number">02</span><span class="nav-text"><strong>Audit for bias</strong><small>Fairness &amp; context</small></span><span class="nav-status" id="status-m2">⌑</span></button>
+        <button class="nav-link module-nav locked" data-view="module3" type="button" aria-disabled="true"><span class="module-number">03</span><span class="nav-text"><strong>Keep humans in the loop</strong><small>Judgement &amp; agency</small></span><span class="nav-status" id="status-m3">⌑</span></button>
+        <div class="side-label assessment-label">FINISH</div>
+        <button class="nav-link locked" data-view="assessment" type="button" aria-disabled="true"><span class="nav-icon">✳</span><span>Final assessment</span><span class="nav-status" id="status-final">⌑</span></button>
+        <button class="nav-link locked" data-view="certificate" type="button" aria-disabled="true"><span class="nav-icon">✧</span><span>Certificate &amp; badge</span><span class="nav-status" id="status-cert">⌑</span></button>
+        <div class="sidebar-bottom">
+          <div class="time-card"><span class="time-icon">◷</span><div><strong>60 minutes</strong><small>Self-paced · Save as you go</small></div></div>
+          <div class="save-note"><span class="save-dot"></span> Progress saved on this device</div>
+        </div>
+      </aside>
+      <main id="mainContent" class="main-content" tabindex="-1"><div class="loading-fallback">Preparing your learning space…</div></main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="modalRoot"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
