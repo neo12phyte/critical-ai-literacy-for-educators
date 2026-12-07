@@ -70,3 +70,14 @@ After the MP3s are committed, the existing Pages workflow will deploy the player
 Each learning module includes a classroom-based reflection prompt. Educators apply the module strategies to a realistic teaching scenario, identify the checks or safeguards they would use, and justify their decisions about responsible AI use. A final synthesis prompt invites educators to draft a practical AI-use decision rule for their department.
 
 Reflection responses are saved locally in the learner's browser and are not required to unlock the next module or pass the assessment.
+
+## Required learning components
+
+Each of the three modules explicitly includes all four components:
+
+1. **AI concept explanation** — a plain-language explanation of the concept and why the issue occurs.
+2. **Educational examples** — classroom or school scenarios showing how the issue may affect teaching, learning, feedback, or student decisions.
+3. **Identification and response strategies** — practical steps educators can use to recognise the concern, verify or audit an output, and respond appropriately.
+4. **Reflection and discussion** — a classroom-application scenario with prompts asking participants to apply the strategies and justify their responsible AI-use decisions.
+
+The three module reflection responses and final synthesis reflection are saved locally in the learner's browser.
