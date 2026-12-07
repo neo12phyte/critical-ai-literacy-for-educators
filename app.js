@@ -6,6 +6,7 @@
   const defaults = () => ({
     completed: { m1: false, m2: false, m3: false },
     podcasts: { m1: false, m2: false, m3: false },
+    reflections: { m1: '', m2: '', m3: '', final: '' },
     finalPassed: false,
     assessmentBest: 0,
     learner: { name: '', institution: '', date: todayISO }
@@ -24,6 +25,7 @@
         ...saved,
         completed: { ...base.completed, ...(saved.completed || {}) },
         podcasts: { ...base.podcasts, ...(saved.podcasts || {}) },
+        reflections: { ...base.reflections, ...(saved.reflections || {}) },
         learner: { ...base.learner, ...(saved.learner || {}) }
       };
     } catch (_) { return defaults(); }
@@ -101,6 +103,29 @@
       <a class="source-link" href="https://hai.stanford.edu/news/ai-overreliance-problem-are-explanations-solution" target="_blank" rel="noopener">Stanford HAI · AI Overreliance Is a Problem. Are Explanations a Solution? <small>Evidence on explanation complexity and human scrutiny</small></a>
     </div>`;
   }
+  function reflectionCard(key, kicker, title, scenario, prompts, placeholder) {
+    const value = state.reflections[key] || '';
+    const safePrompts = prompts.map((prompt,i)=>'<li>'+escapeHTML(prompt)+'</li>').join('');
+    const words = value.trim() ? value.trim().split(/\\s+/).filter(Boolean).length : 0;
+    return '<section class="reflection-card" aria-labelledby="reflection-title-'+key+'">' +
+      '<div class="reflection-header"><div><div class="eyebrow">'+kicker+'</div><h3 id="reflection-title-'+key+'">'+title+'</h3></div><span class="reflection-chip">APPLY · JUSTIFY</span></div>' +
+      '<div class="reflection-scenario"><strong>Classroom scenario</strong><p>'+scenario+'</p></div>' +
+      '<div class="reflection-prompt-label">Reflect or discuss with a colleague</div><ol class="reflection-prompts">'+safePrompts+'</ol>' +
+      '<label class="reflection-answer-label" for="reflection-'+key+'">Your response · explain your decision and why it is responsible</label>' +
+      '<textarea id="reflection-'+key+'" class="reflection-textarea" data-reflection="'+key+'" rows="5" maxlength="3000" placeholder="'+placeholder+'">'+escapeHTML(value)+'</textarea>' +
+      '<div class="reflection-footer"><span class="reflection-save" id="reflectionSave-'+key+'">Saved on this device</span><span id="reflectionWords-'+key+'">'+words+' words</span></div>' +
+      '</section>';
+  }
+  function updateReflectionCount(key) {
+    const field = $('#reflection-'+key);
+    if (!field) return;
+    const words = field.value.trim() ? field.value.trim().split(/\\s+/).filter(Boolean).length : 0;
+    const counter = $('#reflectionWords-'+key);
+    if (counter) counter.textContent = words+' words';
+    const saved = $('#reflectionSave-'+key);
+    if (saved) saved.textContent = 'Saved on this device';
+  }
+
   function renderHome() {
     const completed = moduleCount();
     const next = !state.completed.m1 ? 'module1' : !state.completed.m2 ? 'module2' : !state.completed.m3 ? 'module3' : !state.finalPassed ? 'assessment' : 'certificate';
@@ -112,7 +137,7 @@
         <article class="module-card ${!state.completed.m1?'is-locked':state.completed.m2?'':'current'}"><div class="card-top"><span class="card-index">02 / AUDIT</span>${moduleStatus('m2')}</div><h3>Unpack AI bias</h3><p>Notice how data and design shape outputs. Compare student feedback and look beyond polished, objective-sounding language.</p><a class="card-link" href="#module2" data-go="module2">${state.completed.m1?'Explore module':'Complete module 1 to unlock'} →</a></article>
         <article class="module-card ${!state.completed.m2?'is-locked':state.completed.m3?'':'current'}"><div class="card-top"><span class="card-index">03 / APPLY</span>${moduleStatus('m3')}</div><h3>Keep humans in the loop</h3><p>Compare explanation styles, test your verification habits, and decide when AI assistance needs human scrutiny.</p><a class="card-link" href="#module3" data-go="module3">${state.completed.m2?'Explore module':'Complete module 2 to unlock'} →</a></article>
       </div>
-      <div class="learning-note"><div class="note-icon">✦</div><div><h4>Designed for professional practice</h4><p>Each module combines a short concept briefing, a hands-on tool, and a practical check. Your progress is saved on this device, so you can return when it suits your schedule.</p></div></div>
+      <div class="learning-note"><div class="note-icon">✦</div><div><h4>Designed for professional practice</h4><p>Each module combines a short concept briefing, a hands-on tool, a practical check, and a classroom reflection. Apply the strategies to realistic teaching scenarios and justify responsible AI-use decisions. Your notes and course progress are saved on this device.</p></div></div>
       ${refsBlock()}`;
   }
 
@@ -159,6 +184,7 @@
         <div class="info-strip"><span>ⓘ</span><div><strong>Remember:</strong> Temperature changes how varied the wording may be. It does not make an answer true. RAG gives the model a source to work from, so the answer can stay focused on the facts in that source. Always check that the source itself is reliable.</div></div>
       </section>
       <section class="panel quiz-section"><div class="panel-head"><div><div class="eyebrow">CHECK FOR UNDERSTANDING</div><h3 style="margin:5px 0 0">Choose the safest next step</h3></div><span class="panel-kicker">3 QUESTIONS · ALL CORRECT TO PASS</span></div><div id="m1Quiz">${qHTML}</div><div class="quiz-actions"><button class="btn btn-primary" id="checkM1" ${state.completed.m1?'disabled':''}>Check my answers</button><span class="score-note" id="m1Score">${m1Checked?`Score: ${m1Questions.filter((q,i)=>m1Answers[i]===q.answer).length}/3`: 'Select one answer for each scenario.'}</span></div><div id="m1Complete">${state.completed.m1?completeBanner('Module 1 completed','You can now move on to the bias audit in Module 2.','module2','Continue to module 2'):''}</div></section>
+      ${reflectionCard("m1", "MODULE 01 · CLASSROOM APPLICATION", "Would you trust this AI citation?", "You are preparing a lesson on a topic you do not teach often. An AI assistant suggests a peer-reviewed article with a journal title and DOI, but you have not confirmed that the article exists.", ["What would you check before sharing this citation or building a lesson around it?","How could you use an authoritative source or RAG to keep the answer grounded?","Why is lowering temperature alone not enough to make the citation reliable?"], "Write the verification steps you would take and explain why they are appropriate for your students.")}
       ${refsBlock()}`;
   }
   function completeBanner(title, desc, next, label) {
@@ -228,6 +254,7 @@
         <div class="veneer-box" id="veneerBox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><strong class="small">The veneer of objectivity</strong><div class="tiny muted">A rubric, score, or polished tone does not remove bias.</div></div><label class="switch"><input id="veneerToggle" type="checkbox"><span class="switch-track"></span><span class="tiny" style="font-weight:700">Reveal audit notes</span></label></div><div class="reveal-detail"><strong>What the format hides:</strong> Version A sounds encouraging, but “despite being an English learner” makes a demographic cue part of the evaluation. Version B describes observable actions. A polished comment still needs evidence, consistent criteria, and a fairness check.</div></div>
       </section>
       <section class="panel quiz-section"><div class="panel-head"><div><div class="eyebrow">INTERACTIVE SORT</div><h3 style="margin:5px 0 0">Flag it or accept it provisionally?</h3></div><span class="panel-kicker">4 SAMPLES · ALL CORRECT TO PASS</span></div><p class="small muted">For each sample, decide whether it should be flagged for human review or can be accepted provisionally because it is grounded in observable evidence. “Accept” never means skip normal teacher review.</p><div class="sort-list" id="biasSort">${sortHTML}</div><div class="quiz-actions"><button class="btn btn-primary" id="resetBias">Reset sort</button><span class="score-note" id="biasScore">${Object.keys(biasAnswers).length}/4 reviewed</span></div><div id="m2Complete">${state.completed.m2?completeBanner('Module 2 completed','You can now practise keeping human judgement in the loop.','module3','Continue to module 3'):''}</div></section>
+      ${reflectionCard("m2", "MODULE 02 · CLASSROOM APPLICATION", "Would you share this AI feedback?", "An AI feedback tool describes a learner as “surprisingly articulate” and says another learner is “naturally gifted,” even though both submissions meet the same rubric criteria.", ["Which assumptions or bias signals do you notice in the feedback?","How would you rewrite the comments using observable work and consistent criteria?","What fairness check would you make before sharing the feedback with either learner?"], "Describe the revised feedback and justify how your approach protects fairness and learner dignity.")}
       ${refsBlock()}`;
   }
 
@@ -269,6 +296,7 @@
         <div class="sim-results">${attemptTiles}</div><div id="simFeedback">${sim.checked?`<div class="feedback show ${sim.attempts[sim.mode]?.found===2?'':'bad'}">${sim.attempts[sim.mode]?.found===2?'You identified both statements that need review.':'You detected '+sim.attempts[sim.mode]?.found+' of 2 issues. Review the explanations, then retry this mode.'}</div>`:''}</div>
       </section>
       <section class="panel quiz-section"><div class="panel-head"><div><div class="eyebrow">CHECK FOR UNDERSTANDING</div><h3 style="margin:5px 0 0">Make the human-in-the-loop decision</h3></div><span class="panel-kicker">2 SCENARIOS · BOTH CORRECT TO PASS</span></div>${qHTML}<div class="quiz-actions"><button class="btn btn-primary" id="checkDecisions" ${state.completed.m3?'disabled':''}>Check my decisions</button><span class="score-note" id="decisionScore">${decisionChecked?`Score: ${decisionQuestions.filter((q,i)=>decisionAnswers[i]===q.answer).length}/2`:'Select one response for each scenario.'}</span></div><div id="m3Complete">${state.completed.m3?completeBanner('Module 3 completed','You are ready for the final practical assessment.','assessment','Start final assessment'):''}</div></section>
+      ${reflectionCard("m3", "MODULE 03 · CLASSROOM APPLICATION", "Who should make this decision?", "An AI tool recommends placing a student in a lower academic track. It provides a polished explanation, but it does not cite validated assessment data or the student's work.", ["What evidence would you need to verify before acting on the recommendation?","Which parts of the task, if any, could AI support—and which decision must remain human?","How would you explain your decision to the student or their family?"], "Set out your response, identify the human checks required, and justify why this is a responsible use of AI.")}
       ${refsBlock()}`;
   }
 
@@ -351,6 +379,11 @@
       '<div class="panel"><div class="panel-head"><h3>Educator decision check</h3><span class="panel-kicker">ONE BEST RESPONSE PER SCENARIO</span></div>' +
       questions +
       '<div class="quiz-actions"><button class="btn btn-primary" id="submitFinal" ' + (state.finalPassed?'disabled':'') + '>' + (finalSubmitted?'Check answers again':'Submit assessment') + '</button><button class="btn btn-outline" id="retakeFinal" ' + (!finalSubmitted||state.finalPassed?'disabled':'') + '>Try a new set</button><span class="score-note" id="finalScore">' + (finalSubmitted?'Your score: '+score+'/5 ('+(score*20)+'%)':answered+'/5 answered') + '</span></div></div>' +
+      reflectionCard('final','FINAL REFLECTION · RESPONSIBLE AI PRACTICE','Write your classroom AI-use decision rule','Your department is considering an AI tool that drafts student feedback and flags learners who may need extra support.',[
+        'What low-risk tasks could the tool reasonably support?',
+        'What checks would you require for accuracy, bias, privacy, and evidence?',
+        'Which decisions must stay with educators, and how would you explain your reasoning to colleagues and families?'
+      ],'Write a short decision rule your department could use. Include what AI may do, what people must verify, and what decisions remain human. Justify your choices using the classroom scenario.') +
       refsBlock();
   }
   function renderCertificate() {
@@ -634,6 +667,12 @@
   document.addEventListener('input',(event)=>{
     if (event.target.matches('#learnerName,#learnerInstitution,#completionDate')) updateLearner();
     if (event.target.matches('#temperature')) updateInspector();
+    if (event.target.matches('textarea[data-reflection]')) {
+      const key = event.target.dataset.reflection;
+      state.reflections[key] = event.target.value;
+      persist();
+      updateReflectionCount(key);
+    }
   });
 
   // A simulator attempt begins as soon as the educator enters Module 3.
