@@ -1,9 +1,9 @@
 # Course podcasts
 
-Upload the three supplied MP3 recordings into this folder with these exact filenames so the player cards in Modules 1–3 can load them:
+The three podcast MP3 recordings are uploaded in this folder and used by the embedded audio players in Modules 1–3.
 
-- `why-ai-models-confidently-lie.mp3` — Module 1: hallucinations
-- `why-medical-ai-bias-cannot-be-fixed.mp3` — Module 2: bias
-- `why-we-blindly-trust-ai.mp3` — Module 3: overreliance
+- `Why_AI_Models_Confidently_Lie (hallucinating).mp3` — Module 1: hallucinations
+- `Why_Medical_AI_Bias_Cannot_Be_Fixed(bias).mp3` — Module 2: bias
+- `Why_We_Blindly_Trust_AI(overreliance).mp3` — Module 3: overreliance
 
-The audio files are supplied by the course author and are not yet committed to this repository. Use GitHub **Add file → Upload files** to upload all three recordings here. Keep each filename exactly as listed.
+The filenames are case-sensitive and must match the references in `app.js`.
