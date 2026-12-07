@@ -64,3 +64,9 @@ After the MP3s are committed, the existing Pages workflow will deploy the player
 - OpenAI, [Why language models hallucinate](https://openai.com/index/why-language-models-hallucinate/)
 - Stanford HAI, [What is Bias (in AI)?](https://hai.stanford.edu/ai-definitions/what-is-bias-in-ai)
 - Stanford HAI, [AI Overreliance Is a Problem. Are Explanations a Solution?](https://hai.stanford.edu/news/ai-overreliance-problem-are-explanations-solution)
+
+## Classroom reflection and discussion
+
+Each learning module includes a classroom-based reflection prompt. Educators apply the module strategies to a realistic teaching scenario, identify the checks or safeguards they would use, and justify their decisions about responsible AI use. A final synthesis prompt invites educators to draft a practical AI-use decision rule for their department.
+
+Reflection responses are saved locally in the learner's browser and are not required to unlock the next module or pass the assessment.
