@@ -1,10 +1,11 @@
 /* Critical AI Literacy for Educators — dependency-free teaching micro-course */
 (() => {
   'use strict';
-  const STORE_KEY = 'critical-ai-literacy-course-v1';
+  const STORE_KEY = 'critical-ai-literacy-course-v2';
   const todayISO = new Date().toISOString().slice(0, 10);
   const defaults = () => ({
     completed: { m1: false, m2: false, m3: false },
+    podcasts: { m1: false, m2: false, m3: false },
     finalPassed: false,
     assessmentBest: 0,
     learner: { name: '', institution: '', date: todayISO }
@@ -22,6 +23,7 @@
         ...base,
         ...saved,
         completed: { ...base.completed, ...(saved.completed || {}) },
+        podcasts: { ...base.podcasts, ...(saved.podcasts || {}) },
         learner: { ...base.learner, ...(saved.learner || {}) }
       };
     } catch (_) { return defaults(); }
@@ -103,7 +105,7 @@
     const completed = moduleCount();
     const next = !state.completed.m1 ? 'module1' : !state.completed.m2 ? 'module2' : !state.completed.m3 ? 'module3' : !state.finalPassed ? 'assessment' : 'certificate';
     const nextLabel = ({ module1:'Start module 1', module2:'Continue to module 2', module3:'Continue to module 3', assessment:'Take the final assessment', certificate:'View your certificate' })[next];
-    return `<section class="hero fade-in"><div class="hero-content"><div class="eyebrow"><span class="eyebrow-dot"></span> A PRACTICAL 1-HOUR MICRO-COURSE</div><h1>Critical AI Literacy <span style="color:var(--lime)">for Educators</span></h1><p>Navigate hallucinations, bias, and overreliance with the confidence to question AI outputs, protect learners, and keep professional judgement where it belongs—with people.</p><div class="hero-actions"><button class="btn btn-lime" data-go="${next}">${nextLabel} <span aria-hidden="true">→</span></button><span class="small" style="color:#a9c0bf">${completed} of 3 modules complete</span></div><div class="hero-meta"><span>◷ 60 minutes</span><span>◎ K–12 &amp; higher education</span><span>✧ Certificate on completion</span></div></div></section>
+    return `<section class="hero fade-in"><div class="hero-content"><div class="eyebrow"><span class="eyebrow-dot"></span> A PRACTICAL 90-MINUTE PD EXPERIENCE</div><h1>Critical AI Literacy <span style="color:var(--lime)">for Educators</span></h1><p>Navigate hallucinations, bias, and overreliance with the confidence to question AI outputs, protect learners, and keep professional judgement where it belongs—with people.</p><div class="hero-actions"><button class="btn btn-lime" data-go="${next}">${nextLabel} <span aria-hidden="true">→</span></button><span class="small" style="color:#a9c0bf">${completed} of 3 modules complete</span></div><div class="hero-meta"><span>◷ 90 minutes · includes podcasts</span><span>◎ K–12 &amp; higher education</span><span>✧ Certificate on completion</span></div></div></section>
       <div class="section-head"><div><div class="eyebrow">THE LEARNING JOURNEY</div><h2 style="font-size:24px;margin:6px 0 0">Three skills. One critical mindset.</h2></div><p>Complete each module to unlock the next.</p></div>
       <div class="module-grid">
         <article class="module-card ${state.completed.m1?'':'current'}"><div class="card-top"><span class="card-index">01 / UNDERSTAND</span>${moduleStatus('m1')}</div><h3>Spot AI hallucinations</h3><p>Learn why fluent answers can be false. Experiment with temperature and grounded retrieval, then practise checking claims.</p><a class="card-link" href="#module1" data-go="module1">${state.completed.m1?'Review module':'Explore module'} →</a></article>
@@ -112,6 +114,22 @@
       </div>
       <div class="learning-note"><div class="note-icon">✦</div><div><h4>Designed for professional practice</h4><p>Each module combines a short concept briefing, a hands-on tool, and a practical check. Your progress is saved on this device, so you can return when it suits your schedule.</p></div></div>
       ${refsBlock()}`;
+  }
+
+  function podcastCard(moduleKey, title, duration, filename, description, reflection) {
+    const listened = !!state.podcasts[moduleKey];
+    return `<section class="podcast-card" aria-labelledby="podcast-title-${moduleKey}">
+      <div class="podcast-topline"><span class="podcast-kicker">LISTENING · PART OF THIS PD MODULE</span><span class="podcast-duration">◷ ${duration}</span></div>
+      <h3 id="podcast-title-${moduleKey}">${title}</h3>
+      <p class="podcast-description">${description}</p>
+      <audio class="podcast-player" controls preload="metadata" aria-label="Podcast: ${title}">
+        <source src="podcasts/${filename}" type="audio/mpeg">
+        Your browser does not support audio playback. Please use a current browser.
+      </audio>
+      <div class="podcast-reflection"><strong>Listen for:</strong> ${reflection}</div>
+      <label class="podcast-check"><input type="checkbox" data-podcast-listened="${moduleKey}" ${listened ? 'checked' : ''}> <span>I have listened to this podcast and considered the reflection prompt.</span></label>
+      <p class="podcast-note">Your listening confirmation is saved in this browser. The audio file is expected in the repository's <code>podcasts/</code> folder.</p>
+    </section>`;
   }
 
   const m1Questions = [
@@ -124,6 +142,7 @@
   function renderModule1() {
     const qHTML = m1Questions.map((q,i) => `<div class="quiz-card"><div class="question-meta">Scenario ${i+1} of 3</div><div class="scenario">${q.scenario}</div><h4>${q.q}</h4><div class="option-list">${q.options.map((o,j)=>`<label class="choice ${m1Checked && j===q.answer?'correct':''} ${m1Checked && m1Answers[i]===j && j!==q.answer?'incorrect':''}"><input type="radio" name="m1q${i}" value="${j}" ${m1Answers[i]===j?'checked':''} ${state.completed.m1?'disabled':''}><span>${o}</span></label>`).join('')}</div><div class="feedback ${m1Checked?'show':''} ${m1Checked && m1Answers[i]!==q.answer?'bad':''}">${m1Checked ? (m1Answers[i]===q.answer?'Correct. ':'Review this choice. ') + q.why : ''}</div></div>`).join('');
     return `${pageHeader('MODULE 01 · UNDERSTAND','Understanding &amp; spotting AI hallucinations','A fluent answer can still be wrong. Learn why language models generate plausible statements, and build a repeatable habit of checking what matters.','12–15 MINUTES')}
+      ${podcastCard('m1','Why AI Models Confidently Lie','21 min 55 sec','why-ai-models-confidently-lie.mp3','Explore why a model can produce confident, plausible statements even when it lacks reliable support.','Notice where fluency is mistaken for evidence. What would you ask the tool to cite, verify, or explicitly leave unanswered?')}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Why do hallucinations happen?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Pattern prediction is not fact-checking</strong><p>During pretraining, a language model learns patterns by predicting likely next words from examples. It is built to produce plausible language—not to independently verify every claim it makes.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>Fluency can hide missing knowledge</strong><p>When a prompt asks for a precise fact that is rare, ambiguous, or unavailable, the model may still produce a convincing completion. The answer can sound certain without being supported.</p></div></div>
@@ -175,6 +194,7 @@
   function renderModule2() {
     const sortHTML = biasItems.map((item,i)=>`<div class="sort-item ${biasAnswers[i]!==undefined?'answered':''}" data-sort-item="${i}"><div class="question-meta">FEEDBACK SAMPLE ${i+1}</div><p>${item.text}</p><div class="sort-actions"><button class="sort-btn ${biasAnswers[i]===true?'selected':''}" data-sort="${i}" data-value="flag">⚑ Flag for review</button><button class="sort-btn ${biasAnswers[i]===false?'selected':''}" data-sort="${i}" data-value="accept">✓ Accept provisionally</button></div><div class="sort-feedback">${biasAnswers[i]!==undefined ? ((biasAnswers[i]===item.flag?'Good audit. ':'Take another look. ') + item.feedback) : ''}</div></div>`).join('');
     return `${pageHeader('MODULE 02 · AUDIT','Unpacking &amp; auditing AI bias in education','AI outputs can reflect patterns in their training data and the choices made when systems are designed. Practise noticing subtle assumptions before they shape student experiences.','15–20 MINUTES')}
+      ${podcastCard('m2','Why Medical AI Bias Cannot Be Fixed','5 min 51 sec','why-medical-ai-bias-cannot-be-fixed.mp3','Use the medical AI example to examine why bias is shaped by more than a single model output or one technical adjustment.','Which data, design, measurement, and institutional choices can create unequal outcomes? Where might similar choices affect educational feedback?')}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Where can bias enter?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Training data reflects the world—including its inequities</strong><p>If examples overrepresent some groups or reproduce historical stereotypes, a model can learn and repeat those patterns.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>System design shapes what gets prioritised</strong><p>Choices about labels, features, objectives, and evaluation measures can favour some outcomes over others—even when the dataset looks neutral.</p></div></div>
@@ -213,6 +233,7 @@
     const attemptTiles = ['detailed','simple'].map(mode=>`<div class="result-tile"><span>${mode==='detailed'?'DETAILED WALKTHROUGH':'SIMPLIFIED HIGHLIGHTS'}</span><strong>${sim.attempts[mode]?`${sim.attempts[mode].time}s`:'—'}</strong><span>${sim.attempts[mode]?`${sim.attempts[mode].found}/2 issues detected`:'Complete this mode to compare'}</span></div>`).join('');
     const qHTML = decisionQuestions.map((q,i)=>`<div class="decision-card"><div class="question-meta">DECISION ${i+1} OF 2</div><p>${q.text}</p><div class="option-list">${q.options.map((o,j)=>`<label class="choice"><input type="radio" name="decision${i}" value="${j}" ${decisionAnswers[i]===j?'checked':''} ${state.completed.m3?'disabled':''}><span>${o}</span></label>`).join('')}</div><div class="decision-result ${decisionChecked?'show':''} ${decisionChecked && decisionAnswers[i]!==q.answer?'bad':''}">${decisionChecked?(decisionAnswers[i]===q.answer?'Good decision. ':'Reconsider the level of risk. ') + q.why:''}</div></div>`).join('');
     return `${pageHeader('MODULE 03 · APPLY','Breaking overreliance &amp; human-in-the-loop pedagogy','A detailed AI explanation can still be hard to check. Learn to reduce the effort of verification and decide which tasks must remain under human judgement.','18–20 MINUTES')}
+      ${podcastCard('m3','Why We Blindly Trust AI','5 min 8 sec','why-we-blindly-trust-ai.mp3','Consider why people can place too much trust in confident or complex AI outputs, even when those outputs need checking.','What makes an explanation feel trustworthy? What evidence and human review should still be required before acting on an AI recommendation?')}
       <div class="content-grid"><div class="panel"><div class="panel-head"><h3>Why do people over-rely on AI?</h3><span class="panel-kicker">THE CORE IDEA</span></div><div class="concept-list">
         <div class="concept-item"><div class="concept-num">01</div><div><strong>Fluency and authority cues can reduce scrutiny</strong><p>When an answer looks polished or comes with a confident explanation, people may accept it even when the recommendation is wrong.</p></div></div>
         <div class="concept-item"><div class="concept-num">02</div><div><strong>More explanation is not always more useful</strong><p>If the explanation is as complicated as the original task, checking it may feel like doing the task twice. Complexity can discourage engagement.</p></div></div>
@@ -260,7 +281,7 @@
     const safeName = escapeHTML(learner.name || 'Your Name');
     const safeSchool = escapeHTML(learner.institution || 'School / Institution');
     const dateDisplay = learner.date ? new Date(`${learner.date}T12:00:00`).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : 'Completion date';
-    return `${pageHeader('COURSE COMPLETE · RECOGNITION','Your critical AI educator badge','You have completed all three modules and passed the practical assessment. Add your details to personalise your certificate and shareable badge.','1 HOUR PD')}
+    return `${pageHeader('COURSE COMPLETE · RECOGNITION','Your critical AI educator badge','You have completed all three modules and passed the practical assessment. Add your details to personalise your certificate and shareable badge.','1.5 HOURS PD')}
       <div class="certificate-grid"><div class="panel"><div class="panel-head"><h3>Personalise your certificate</h3><span class="panel-kicker">YOUR DETAILS</span></div><div class="form-field"><label for="learnerName">Full name</label><input id="learnerName" type="text" maxlength="90" placeholder="Enter your full name" value="${escapeHTML(learner.name)}" autocomplete="name"></div><div class="form-field"><label for="learnerInstitution">School / Institution</label><input id="learnerInstitution" type="text" maxlength="120" placeholder="Enter your school or institution" value="${escapeHTML(learner.institution)}"></div><div class="form-field"><label for="completionDate">Completion date</label><input id="completionDate" type="date" value="${escapeHTML(learner.date || todayISO)}"></div><div class="quiz-actions"><button class="btn btn-primary" id="downloadCertificate">↓ Download PDF certificate</button><button class="btn btn-outline" id="printCertificate">Print certificate</button></div><p class="tiny muted" style="margin:10px 0 0">The PDF is generated in your browser. Your name and institution are not sent to a server.</p></div>
       <div><div class="certificate-preview" id="certificatePreview"><div class="cert-kicker">LEARNING LAB · PROFESSIONAL DEVELOPMENT</div><div class="cert-seal">✧</div><h3>Certificate of Completion</h3><p>This recognises that</p><div class="cert-name" id="previewName">${safeName}</div><p>has completed <strong>Critical AI Literacy for Educators</strong>, an interactive professional development micro-course on navigating AI hallucinations, bias, and overreliance.</p><div class="cert-footer"><span>1 HOUR OF PD</span><span id="previewDate">${escapeHTML(dateDisplay)}</span></div><p id="previewSchool" style="margin-top:12px;font-weight:700;color:#7a795f">${safeSchool}</p></div></div></div>
       <div class="two-col" style="margin-top:18px"><div class="badge-card"><div><div class="badge-emblem"><span>✧</span></div><h3>Critical AI Educator</h3><p>QUESTION · VERIFY · KEEP HUMANS IN THE LOOP</p></div></div><div class="panel" style="display:flex;flex-direction:column;justify-content:center"><div class="eyebrow">SHARE YOUR ACHIEVEMENT</div><h3 style="margin:7px 0">Your badge is ready</h3><p class="small muted">Download a graphic for your professional portfolio or copy a short completion note to share with colleagues.</p><div class="badge-actions"><button class="btn btn-primary" id="downloadBadge">↓ Download badge PNG</button><button class="btn btn-outline" id="copyShare">Copy share text</button></div></div></div>
@@ -282,7 +303,8 @@
   }
 
   function checkM1() {
-    if (m1Questions.some((_,i)=>m1Answers[i]===undefined)) { toast('Please answer all three scenarios first.'); return; }
+    if (!state.podcasts.m1) { toast('Listen to the Module 1 podcast and confirm it before completing this check.'); return; }
+    if (m1Questions((_,i)=>m1Answers[i]===undefined)) { toast('Please answer all three scenarios first.'); return; }
     m1Checked = true;
     const score = m1Questions.filter((q,i)=>m1Answers[i]===q.answer).length;
     render();
@@ -305,9 +327,11 @@
       const score = biasItems.filter((x,i)=>biasAnswers[i]===x.flag).length;
       $('#biasScore').textContent = `Score: ${score}/4`;
       if (score === 4) {
-        state.completed.m2 = true; persist();
-        $('#m2Complete').innerHTML = completeBanner('Module 2 completed','You can now practise keeping human judgement in the loop.','module3','Continue to module 3');
-        toast('Module 2 complete. Module 3 is unlocked.');
+        if (state.podcasts.m2) {
+          state.completed.m2 = true; persist();
+          $('#m2Complete').innerHTML = completeBanner('Module 2 completed','You can now practise keeping human judgement in the loop.','module3','Continue to module 3');
+          toast('Module 2 complete. Module 3 is unlocked.');
+        } else toast('Excellent audit. Listen to the Module 2 podcast and confirm it to complete this module.');
       } else toast(`You scored ${score}/4. Reset the sort and try again.`);
     }
   }
@@ -333,7 +357,7 @@
   function maybeCompleteM3() {
     const simDone = sim.attempts.detailed?.accurate && sim.attempts.simple?.accurate;
     const decisionDone = decisionChecked && decisionQuestions.every((q,i)=>decisionAnswers[i]===q.answer);
-    if (simDone && decisionDone && !state.completed.m3) {
+    if (simDone && decisionDone && state.podcasts.m3 && !state.completed.m3) {
       state.completed.m3 = true; persist();
       $('#m3Complete').innerHTML = completeBanner('Module 3 completed','You are ready for the final practical assessment.','assessment','Start final assessment');
       updateProgressUI(); toast('Module 3 complete. Final assessment unlocked.');
@@ -345,7 +369,7 @@
     const score = decisionQuestions.filter((q,i)=>decisionAnswers[i]===q.answer).length;
     render();
     $('#decisionScore').textContent = `Score: ${score}/2`;
-    if (score === 2) toast('Decision check passed. Complete both simulator modes to finish Module 3.');
+    if (score === 2) toast('Decision check passed. Complete both simulator modes and listen to the Module 3 podcast to finish.');
     else toast(`You scored ${score}/2. Review the explanations and try again.`);
     maybeCompleteM3();
   }
@@ -473,7 +497,7 @@
     }
     if (event.target.closest('#downloadBadge')) { downloadBadge(); return; }
     if (event.target.closest('#copyShare')) {
-      const txt=`I completed “Critical AI Literacy for Educators,” a 1-hour professional development micro-course on navigating AI hallucinations, bias, and overreliance. My focus: question, verify, and keep humans in the loop.`;
+      const txt=`I completed “Critical AI Literacy for Educators,” a 1.5-hour professional development micro-course on navigating AI hallucinations, bias, and overreliance. My focus: question, verify, and keep humans in the loop.`;
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(()=>toast('Share text copied.')).catch(()=>toast(txt)); else toast(txt);
       return;
     }
@@ -485,6 +509,18 @@
     if (t.matches('input[name^="m1q"]')) { m1Answers[Number(t.name.slice(3))]=Number(t.value); }
     if (t.matches('input[name^="decision"]')) { decisionAnswers[Number(t.name.replace('decision',''))]=Number(t.value); }
     if (t.matches('input[name^="final"]')) { finalAnswers[Number(t.name.replace('final',''))]=Number(t.value); }
+    if (t.matches('input[data-podcast-listened]')) {
+      const key = t.dataset.podcastListened;
+      state.podcasts[key] = t.checked;
+      persist();
+      if (key === 'm1' && t.checked) toast('Podcast confirmed. You can now complete the Module 1 check.');
+      if (key === 'm2' && t.checked && biasItems.every((_,i)=>biasAnswers[i]!==undefined) && biasItems.every((item,i)=>biasAnswers[i]===item.flag)) {
+        state.completed.m2 = true; persist();
+        $('#m2Complete').innerHTML = completeBanner('Module 2 completed','You can now practise keeping human judgement in the loop.','module3','Continue to module 3');
+        toast('Podcast confirmed. Module 3 is unlocked.');
+      }
+      if (key === 'm3') maybeCompleteM3();
+    }
     if (t.matches('#temperature,#ragToggle')) updateInspector();
     if (t.matches('#veneerToggle')) $('#veneerBox').classList.toggle('revealed',t.checked);
     if (t.matches('#learnerName,#learnerInstitution,#completionDate')) updateLearner();
