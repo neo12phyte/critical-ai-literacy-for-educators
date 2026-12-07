@@ -22,13 +22,13 @@ https://neo12phyte.github.io/critical-ai-literacy-for-educators/
 
 ## Course flow
 
-1. **Module 1 — Understanding & spotting AI hallucinations**: concept briefing, the 21:55 podcast *Why AI Models Confidently Lie*, temperature/RAG teaching simulator, listening reflection, and three-question check.
-2. **Module 2 — Unpacking & auditing AI bias**: concept briefing, the 5:51 podcast *Why Medical AI Bias Cannot Be Fixed*, feedback comparison, veneer-of-objectivity reveal, listening reflection, and sorting check.
-3. **Module 3 — Breaking overreliance & human-in-the-loop pedagogy**: concept briefing, the 5:08 podcast *Why We Blindly Trust AI*, detailed-versus-highlighted explanation simulator, listening reflection, and two decision scenarios.
+1. **Module 1 — Understanding and spotting made-up AI information**: 30–35 minutes, including the 21:55 podcast *Why AI Models Confidently Lie*, temperature and source-use teaching activity, listening reflection, classroom reflection, and three-question check.
+2. **Module 2 — Understanding and checking AI bias**: concept briefing, the 5:51 podcast *Why Medical AI Bias Cannot Be Fixed*, feedback comparison, an activity showing how professional-looking feedback can still be unfair, listening reflection, and sorting check.
+3. **Module 3 — Using AI without relying on it too much**: concept briefing, the 5:08 podcast *Why We Blindly Trust AI*, an evidence-first activity that shows the marking guide and student work before learners check each AI statement, listening reflection, and two decision scenarios.
 4. **Final assessment**: five randomly selected scenarios from a ten-item bank; 80% (4/5) required to pass.
 5. **Completion**: personalised 1.5-hour PD certificate PDF and shareable badge PNG.
 
-Total podcast listening time is approximately 32 minutes 54 seconds. The certificate and course overview have been updated to reflect a 90-minute PD experience.
+Total podcast listening time is approximately 32 minutes 54 seconds. Module 1 is listed as 30–35 minutes because it includes the 21:55 podcast plus reading, practice, and reflection. The course is designed as a 90-minute PD experience.
 
 ## Add the podcast audio files
 
@@ -54,7 +54,7 @@ After the MP3s are committed, the existing Pages workflow will deploy the player
 
 - The Hallucination Inspector is an illustrative simulation, not a live model or measured accuracy benchmark. Temperature is not a truth setting, and retrieval-augmented generation does not guarantee correctness.
 - The bias exercise contrasts identity-based or deficit-framed feedback with observable, criterion-linked feedback. Human review remains essential.
-- The cognitive-load simulator records the learner's task completion time and detection accuracy. It does not promise that one explanation style will be faster for every person.
+- The Module 3 activity shows the marking guide and student work, then asks learners to compare each AI statement with the evidence provided. Feedback explains why each statement is or is not supported.
 - The certificate is generated client-side as a PDF. Learner details and module progress are stored locally in the browser.
 - Listening checkboxes are self-attestations and are not a technical verification that the full audio was played.
 
